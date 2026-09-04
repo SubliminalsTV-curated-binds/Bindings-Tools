@@ -87,7 +87,7 @@ def main():
             lib[a.get("id")] = a
 
     rows = []
-    for inp in root.iter("input"):
+    for inp in root.findall("inputs/input"):
         itype = inp.find("input-type").text
         if itype != "button" and not args.axes:
             continue
