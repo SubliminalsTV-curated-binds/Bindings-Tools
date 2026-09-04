@@ -64,8 +64,10 @@ def remove(profile_path, dry_run=False):
     for aid, _ in orphans:
         # Match the entire <action id="<aid>" type="..."> ... </action> block
         # plus the trailing newline. Library actions are at 8-space indent.
+        # \r?\n throughout: profiles are CRLF except where JG has re-saved
+        # them as LF, and a bare \n here silently matches nothing on CRLF.
         pat = re.compile(
-            r'        <action id="' + re.escape(aid) + r'" type="[^"]+">.*?\n        </action>\n',
+            r'        <action id="' + re.escape(aid) + r'" type="[^"]+">.*?\r?\n        </action>\r?\n',
             re.DOTALL,
         )
         new_text, n = pat.subn('', text, count=1)
