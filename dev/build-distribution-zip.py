@@ -41,7 +41,10 @@ EXCLUDE_DIRS = {'.Assets', '.git', '.github', '.vscode', 'assets'}
 # .gitignore is a repo artifact -- neither is user-facing download content (the
 # user's readme is the README - <stick>.url shortcut). Exclude both.
 EXCLUDE_FILES = {'Thumbs.db', '.gitignore', 'README.md'}
-EXCLUDE_SUFFIXES = ('.af~lock~',)
+# .code-workspace is a local VS Code file. It is gitignored, so it never shows
+# in a clean checkout -- but the builder walks the working tree, not the index,
+# so on Sub's desktop it rode into the GF 4.10.0 zip as a 24th entry.
+EXCLUDE_SUFFIXES = ('.af~lock~', '.code-workspace')
 
 # Chart sources + rendered exports no longer ship (the website generator renders
 # charts on demand; the .af is a contributor/generator source, not a user
