@@ -52,15 +52,26 @@ from pathlib import Path
 # --------------------------------------------------------------------------- #
 
 def load_localization(path: Path) -> dict:
+    # global.ini writes about 14,000 keys as `key,P=value` (5.0 PTU). The `,P`
+    # is not part of the key: `@ui_CIMiningMode` resolves through
+    # `ui_CIMiningMode,P=`. So strip any `,suffix` from the key, and when a
+    # build carries both forms of one key, the `,P` entry wins.
     opener = gzip.open if path.suffix == ".gz" else open
     table = {}
+    from_p = set()
     with opener(path, "rt", encoding="utf-8-sig", errors="replace") as f:
         for line in f:
             line = line.rstrip("\r\n")
             if not line or line.startswith((";", "#")) or "=" not in line:
                 continue
             key, _, value = line.partition("=")
-            table[key.strip()] = value
+            base, comma, suffix = key.strip().partition(",")
+            is_p = comma and suffix.strip() == "P"
+            if base in from_p and not is_p:
+                continue
+            table[base] = value
+            if is_p:
+                from_p.add(base)
     return table
 
 
